@@ -49,39 +49,74 @@ FONT_MONO = os.path.join(PROJECT, "fonts", "geist-mono-latin.woff2")
 
 
 class Board:
-    """串口桥: 请求 'GET/POST path?query' -> 响应 (code, ctype, body)。"""
+    """串口桥: 请求 'GET/POST path?query' -> 响应 (code, ctype, body)。
+    掉线不崩溃、自动重连。"""
 
     def __init__(self, port, baud=115200):
-        self.ser = serial.Serial(port, baud, timeout=1)
+        self.port = port
+        self.baud = baud
+        self.ser = None
         self.lock = threading.Lock()
+        self._connect()
+
+    def _connect(self):
+        try:
+            if self.ser is not None:
+                try:
+                    self.ser.close()
+                except Exception:
+                    pass
+            self.ser = serial.Serial(self.port, self.baud, timeout=1)
+            try:
+                self.ser.reset_input_buffer()
+            except Exception:
+                pass
+            return True
+        except Exception:
+            self.ser = None
+            return False
+
+    def _alive(self):
+        return self.ser is not None and getattr(self.ser, "is_open", False)
 
     def request(self, method, path, query=""):
         with self.lock:
-            target = path + (("?" + query) if query else "")
-            self.ser.reset_input_buffer()
-            self.ser.write(f"{method} {target}\n".encode("utf-8"))
-            # 读响应头 "<code>|<ctype>|<len>\n", 跳过 bootloader 日志行
-            header = None
-            deadline = time.time() + 5
-            while time.time() < deadline:
-                line = self.ser.readline()
-                if not line:
-                    return 502, "application/json", b'{"ok":false,"error":"no response"}'
+            if not self._alive() and not self._connect():
+                return 503, "application/json", b'{"ok":false,"error":"serial disconnected"}'
+            try:
+                target = path + (("?" + query) if query else "")
+                self.ser.reset_input_buffer()
+                self.ser.write(f"{method} {target}\n".encode("utf-8"))
+                # 读响应头 "<code>|<ctype>|<len>\n", 跳过 bootloader 日志行
+                header = None
+                deadline = time.time() + 5
+                while time.time() < deadline:
+                    line = self.ser.readline()
+                    if not line:
+                        return 504, "application/json", b'{"ok":false,"error":"no response"}'
+                    try:
+                        txt = line.decode("utf-8", "replace").strip()
+                    except Exception:
+                        continue
+                    if "|" in txt and txt.split("|", 1)[0].isdigit():
+                        header = txt
+                        break
+                if header is None:
+                    return 504, "application/json", b'{"ok":false,"error":"no response"}'
+                parts = header.split("|")
+                code = int(parts[0])
+                ctype = parts[1] if len(parts) > 1 else "application/json"
+                length = int(parts[2]) if len(parts) > 2 else 0
+                body = self._read_exact(length)
+                return code, ctype, body
+            except Exception:
+                # 串口掉线（拔线/复位/重新枚举）：关闭，下次请求自动重连
                 try:
-                    txt = line.decode("utf-8", "replace").strip()
+                    self.ser.close()
                 except Exception:
-                    continue
-                if "|" in txt and txt.split("|", 1)[0].isdigit():
-                    header = txt
-                    break
-            if header is None:
-                return 502, "application/json", b'{"ok":false,"error":"bad header"}'
-            parts = header.split("|")
-            code = int(parts[0])
-            ctype = parts[1] if len(parts) > 1 else "application/json"
-            length = int(parts[2]) if len(parts) > 2 else 0
-            body = self._read_exact(length)
-            return code, ctype, body
+                    pass
+                self.ser = None
+                return 503, "application/json", b'{"ok":false,"error":"serial lost; reconnecting"}'
 
     def _read_exact(self, length):
         buf = b""
@@ -122,25 +157,34 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         data = open(path, "rb").read()
-        self.send_response(200)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
 
     def _proxy(self):
         # 解析 method + path + query
         parts = self.path.split("?", 1)
         path = parts[0]
         query = parts[1] if len(parts) > 1 else ""
-        method = self.command
-        code, ctype, body = self.board.request(method, path, query)
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            code, ctype, body = self.board.request(self.command, path, query)
+        except Exception:
+            code, ctype, body = 502, "application/json", b'{"ok":false,"error":"bridge error"}'
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            # 浏览器已关闭连接，忽略
+            pass
 
     def do_GET(self):
         if self.path in ("/", "/index.html"):
@@ -200,11 +244,9 @@ def main():
         return
 
     print(f"[串口] {port} @ {args.baud}")
-    try:
-        board = Board(port, args.baud)
-    except Exception as e:
-        print(f"[错误] 打开串口失败: {e}")
-        return
+    board = Board(port, args.baud)
+    if board.ser is None:
+        print("[警告] 暂时连不上串口，界面照常启动，插好线后会自动重连。")
 
     # 初始探活
     code, _, _ = board.request("GET", "/api/profile/status")
@@ -221,7 +263,11 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n[退出]")
-        board.ser.close()
+        try:
+            if board.ser is not None:
+                board.ser.close()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
