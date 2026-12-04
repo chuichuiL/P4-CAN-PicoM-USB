@@ -1,0 +1,19 @@
+# Build outputs
+build/
+build-headless/
+build_variants/
+Final-Build/
+
+# OS junk
+.DS_Store
+Thumbs.db
+*~
+
+# Python
+__pycache__/
+*.pyc
+
+# Large binaries / artifacts
+*.map
+*.elf
+*.merged.bin
