@@ -1234,7 +1234,8 @@ function setupSettingsPanels(){
 async function dashboardFetch(url,options){
  const owner=options?.method?.toUpperCase()==='POST'?document.querySelector('.panel.show')||document.querySelector('.page.active'):null;
  const state=owner?.querySelector('.settingsSaveState');if(state){if(!owner._saveCount)owner._saveFailed=false;owner._saveCount=(owner._saveCount||0)+1;state.textContent='Saving…'}
- try{const response=await window.fetch(url,options);if(state&&!response.ok){owner._saveFailed=true;state.textContent='Save failed · retry'}return response}
+ let __opts=options||{};if(!__opts.signal){const __ac=new AbortController();__opts=Object.assign({},__opts,{signal:__ac.signal});setTimeout(function(){try{__ac.abort()}catch(e){}},12000)}
+ try{const response=await window.fetch(url,__opts);if(state&&!response.ok){owner._saveFailed=true;state.textContent='Save failed · retry'}return response}
  catch(error){if(state){owner._saveFailed=true;state.textContent='Save not confirmed · reconnect and check'}throw error}
  finally{if(state){owner._saveCount--;if(!owner._saveCount&&!owner._saveFailed)state.textContent='Saved'}}
 }
