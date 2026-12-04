@@ -30,15 +30,19 @@
 - 3 × SN65HVD230 CAN 收发器（建议拆除 120Ω 终端电阻、开启高速模式）
 - Type-C 数据线（接电脑，走 CH343 UART0）
 
-## 接线（40-pin Pico 兼容排针）
+## 接线
 
-| CAN 总线 | 信号 | GPIO | 排针脚 |
-| --- | --- | --- | --- |
-| CAN 1 BODY | TX / RX | 20 / 21 | 26 / 27 |
-| CAN 2 CHASSIS | TX / RX | 22 / 28 | 29 / 34 |
-| CAN 3 PARTY | TX / RX | 26 / 27 | 31 / 32 |
+| CAN 总线 | 信号 | GPIO |
+| --- | --- | --- |
+| CAN 1 BODY | TX / RX | GPIO20 / GPIO21 |
+| CAN 2 CHASSIS | TX / RX | GPIO22 / GPIO23 |
+| CAN 3 PARTY | TX / RX | GPIO26 / GPIO27 |
 
-> 注意：Pico 排针未引出 GPIO23，本项目将 CHASSIS RX 由 GPIO23 改为 **GPIO28**。
+每个总线接一个 SN65HVD230：TX/RX 接上表 GPIO，3.3V/GND 接开发板电源，CANH/CANL 并到车上对应总线的 CANH/CANL。建议拆除模块上的 120Ω 终端电阻（车上已有终端）。
+
+> 排针脚号请以开发板丝印为准。部分批次的 40-pin 丝印沿用 Pico 风格 `GPxx` 标注，与 ESP32-P4 的实际 GPIO 编号可能不完全一致。
+> 若接线不确定，可在仪表盘的「CAN GPIO」设置页核对/修改三路 CAN 的引脚（写入 NVS，掉电保留，改后需重启）。
+> 以上为上游固件默认引脚（GPIO23 在 P4-Pico 上可用）。
 
 ## 编译
 

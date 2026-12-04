@@ -22,9 +22,9 @@ static_assert(SOC_GPIO_PIN_COUNT == P4_CAN_GPIO_COUNT &&
 static constexpr size_t P4_CAN_GPIO_RECORD_SIZE = 16;
 
 static inline P4CanGpioMap p4CanGpioDefaultsPure() {
-  // Pico-M headless: CHASSIS RX moved from GPIO23 (not on the 40-pin header)
-  // to GPIO28 (Pico pin 34). TX order is BODY/CHASSIS/PARTY.
-  return {{20, 22, 26}, {21, 28, 27}};
+  // Upstream default: BODY 20/21, CHASSIS 22/23, PARTY 26/27.
+  // GPIO23 is available on the ESP32-P4-Pico 40-pin header.
+  return {{20, 22, 26}, {21, 23, 27}};
 }
 static inline bool p4CanGpioPinAllowedPure(unsigned pin) {
   if (pin >= P4_CAN_GPIO_COUNT) return false;

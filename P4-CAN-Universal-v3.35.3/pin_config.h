@@ -1,11 +1,11 @@
 #pragma once
-// ESP32-P4-Pico-M (headless, no C6): CAN pins remapped onto the 40-pin Pico
-// header. GPIO23 is NOT broken out on the Pico header, so CHASSIS RX uses
-// GPIO28 (Pico pin 34). WiFi/BLE are disabled via P4CAN_HEADLESS.
+// ESP32-P4-Pico-M (headless, no C6). CAN pins follow the upstream defaults
+// (GPIO23 is brought out on the 40-pin header). WiFi/BLE disabled via
+// P4CAN_HEADLESS.
 #define CAN_BODY_TX 20
 #define CAN_BODY_RX 21
 #define CAN_CHASSIS_TX 22
-#define CAN_CHASSIS_RX 28
+#define CAN_CHASSIS_RX 23
 #define CAN_PARTY_TX 26
 #define CAN_PARTY_RX 27
 #define HOSTED_CLK 18
