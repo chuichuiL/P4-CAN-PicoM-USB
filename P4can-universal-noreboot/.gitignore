@@ -1,0 +1,8 @@
+# Arduino / esp32 build intermediates
+build_variants/
+
+# Android signing intermediate (keystore signature dump, not source)
+*.idsig
+
+# Duplicated APK copy in Final-Build; the canonical APK lives under android-app/
+Final-Build/*.apk

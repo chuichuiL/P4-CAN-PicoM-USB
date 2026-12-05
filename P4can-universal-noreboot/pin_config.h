@@ -1,0 +1,22 @@
+#pragma once
+// Waveshare ESP32-P4-WIFI6, P4 revision 1.X->3.2, C6/C5 ESP-Hosted over SDIO.
+#define CAN_BODY_TX 20
+#define CAN_BODY_RX 21
+#define CAN_CHASSIS_TX 22
+#define CAN_CHASSIS_RX 23
+#define CAN_PARTY_TX 26
+#define CAN_PARTY_RX 27
+#define HOSTED_CLK 18
+#define HOSTED_CMD 19
+#define HOSTED_D0 14
+#define HOSTED_D1 15
+#define HOSTED_D2 16
+#define HOSTED_D3 17
+#define HOSTED_RESET 54
+#ifndef P4CAN_HOSTED_C5
+//DELETE THIS FOR C5
+#define HOSTED_C6_BOOT 6
+#endif
+
+// 无 WiFi(C6/C5) 的 ESP32-P4-Pico 板：headless 模式，CAN 引脚 20/21·22/23·26/27
+#define P4CAN_HEADLESS 1

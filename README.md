@@ -1,8 +1,10 @@
-# P4-CAN Universal Unlock — Headless USB 版
+# P4-CAN Universal Unlock — Headless USB 版 (v3.35.3.10 noreboot-plus)
 
 在 **Waveshare ESP32-P4-Pico / Pico-M（无板载 WiFi）** 上运行 P4-CAN Universal Unlock 固件，并通过 **USB 数据线**（而非 WiFi）打开原版仪表盘、控制车辆功能。
 
-本项目是 [06066060606060/P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) 的衍生版本（GPL v3），在原作者固件基础上增加了：
+固件基线：**[VictorHall6055/P4can-universal-noreboot-plus](https://github.com/VictorHall6055/P4can-universal-noreboot-plus)** `3.35.3.10`（含 TLSSC 免重启、座椅记忆、灯光交互增强；上游为 CARyanChan/P4can-universal-noreboot 与 i520e3e4/p4can-unlock-more）。
+
+本项目在 [06066060606060/P4can-universal-unlock](https://github.com/06066060606060/P4can-universal-unlock) 的衍生版本（GPL v3），在原作者固件基础上增加了：
 
 - **无 WiFi（无 C6）支持**：去掉对 ESP32-C6 协处理器的依赖，直接跑在纯 P4 板子上。
 - **USB 串口承载的完整仪表盘**：复用原固件的全部 Web API（100+ 端点），把 HTTP 传输层换成 USB 串口，浏览器里打开的就是原版仪表盘（支持中文/英文）。
@@ -49,13 +51,13 @@
 工具链：Arduino-ESP32 **3.3.12**，板型 `ESP32P4 Dev Module`。
 
 ```text
-esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app3M_fat9M_16MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio
+esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app5M_fat24M_32MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio
 ```
 
 命令行：
 
 ```bash
-arduino-cli compile --fqbn "esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app3M_fat9M_16MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio" .
+arduino-cli compile --fqbn "esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app5M_fat24M_32MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio" .
 ```
 
 > 中文界面已在 `index_html.h` 中内置（由 `zh-CN/dashboard_source.zh-CN.html` 生成）。
@@ -136,8 +138,8 @@ python usb-dashboard\p4can_dashboard.py --port COM3
 ## 目录结构
 
 ```
-P4-CAN-Universal-v3.35.3/   固件源码（Arduino sketch）
-  ├── P4-CAN-Universal-v3.35.3.ino
+P4can-universal-noreboot/   固件源码（Arduino sketch, v3.35.3.10 noreboot-plus）
+  ├── P4can-universal-noreboot.ino
   ├── serial_webserver.h     串口承载 HTTP 的实现（headless 用）
   ├── web_api.h              原 Web API（全部端点复用）
   ├── seat_heat/             座椅加热注入（实验性）
