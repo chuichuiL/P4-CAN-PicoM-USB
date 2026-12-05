@@ -62,6 +62,21 @@ arduino-cli compile --fqbn "esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M
 
 ## 烧录
 
+### 方式一：直接下载预编译固件（推荐，免编译）
+
+到 [Releases](https://github.com/chuichuiL/P4-CAN-PicoM-USB/releases) 下载：
+
+| 文件 | 说明 | 烧录地址 |
+| --- | --- | --- |
+| `P4-CAN-Universal-v3.35.3.ino.merged.bin` | 整片镜像（32MB，含 bootloader/分区表/app） | **0x0** |
+| `P4-CAN-Universal-v3.35.3.ino.bin` | 仅应用分区（OTA/已有 bootloader 时用） | 0x10000 |
+
+```bash
+esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 P4-CAN-Universal-v3.35.3.ino.merged.bin
+```
+
+### 方式二：自行编译后烧录
+
 用 esptool 烧整片镜像（合并镜像烧到 `0x0`）：
 
 ```bash
