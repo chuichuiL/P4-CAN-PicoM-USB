@@ -85,6 +85,18 @@ esptool --chip esp32p4 -p <PORT> -b 460800 write_flash 0x0 <firmware>.merged.bin
 
 （ESP32-P4 的 bootloader 在 0x2000，merged.bin 从 0x0 起为完整整片镜像。）
 
+## 最简用法：零依赖，双击即用（推荐给普通用户）
+
+`usb-dashboard/P4-CAN-USB控制台.html` 是一个**自包含单文件**，把串口桥接直接做进了网页（Web Serial）。
+使用者**不需要安装 Python，也不需要命令行**：
+
+1. 用 **Chrome 或 Edge** 打开这个 `.html` 文件（双击即可）。
+2. 点右下角「**连接开发板**」，在弹出的串口列表里选开发板那个口。
+3. 完事——页面就是完整中文仪表盘，实时控制。设置掉电保存。
+
+> 需要 Chrome / Edge（Firefox、Safari 不支持 Web Serial）。
+> 若某个浏览器提示无法访问串口，改用 Python 方式（见下）即可。
+
 ## USB 界面使用（Mac / Windows）
 
 1. 用 Type-C 数据线连接开发板与电脑。
