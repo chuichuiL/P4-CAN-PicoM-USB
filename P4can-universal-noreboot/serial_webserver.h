@@ -90,6 +90,10 @@ public:
   }
   void setContentLength(size_t len) { (void)len; }
 
+  // Web handlers may send a response and then immediately reboot. TCP WebServer
+  // flushes that response before the reboot; the serial adapter must do the same.
+  void flushResponse() { _flush(); }
+
   HTTPUpload &upload() { return _upload; }
   WiFiClient &client() { return _client; }
 

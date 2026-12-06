@@ -4231,6 +4231,9 @@ static void httpProfileSelect() {
     return;
   }
   server.send(200, "application/json", "{\"ok\":true,\"rebooting\":true}");
+#if P4CAN_HEADLESS
+  server.flushResponse();  // UART response must leave before the MCU resets
+#endif
   delay(300);
   restartP4CanSafely();
 }
@@ -4499,6 +4502,9 @@ static void httpCanGpioSet() {
     return;
   }
   server.send(200, "application/json", "{\"ok\":true,\"rebooting\":true}");
+#if P4CAN_HEADLESS
+  server.flushResponse();
+#endif
   delay(250);
   restartP4CanSafely();
 }
